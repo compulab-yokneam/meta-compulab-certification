@@ -1,7 +1,6 @@
 {
   "kit_version": "1.0",
   "vendor_kit": "MFG-W8997-MF-LABTOOL-U14-1.1.0.164-A1-16.80.205.p164",
-  "source_directory": "/home/yentin/MFG-W8997-MF-LABTOOL-U14-1.1.0.164-A1-16.80.205.p164/bin/labtool_app_1.1.0.164-A1/labtool_app_1.1.0.164-A1/Host/DutApiWiFiBt/certification-pkg",
   "files": {
     "labtool": "95e3bcd3af53e660def5884d141b1c7c33f42927913f1267a2ec0ae17a399e39",
     "SetUp.ini": "ece13956dd1dc9a25c863c13625dc7ac9c84debec2182dc98cb11ec90c9cea93"
