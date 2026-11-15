@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Create an isolated certification build using a normal BSP configuration."""
+from pathlib import Path
+import argparse
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('base_build', type=Path)
+parser.add_argument('cert_build', type=Path)
+args = parser.parse_args()
+base, target = args.base_build.resolve(), args.cert_build.resolve()
+layer = Path(__file__).resolve().parents[1]
+bsp = layer.parents[1]
+if base == target or (target / 'conf').exists():
+    parser.error('use a new certification build directory; existing conf is preserved')
+for name in ('local.conf', 'bblayers.conf'):
+    if not (base / 'conf' / name).is_file():
+        parser.error(f'missing {base / "conf" / name}')
+# Keep BSPDIR correct even when the build directory is outside the BSP root.
+bblayers = (base / 'conf/bblayers.conf').read_text()
+bblayers += f'\n# Certification kit: normal BSP layers, without the devtool workspace.\nBSPDIR = "{bsp}"\n'
+bblayers += f'BBLAYERS:remove = "{base}/workspace"\nBBLAYERS += "{layer}"\n'
+local = (base / 'conf/local.conf').read_text()
+local += f'''\n# Certification build: independent work, packages and deploy output.
+MACHINE = "cl-imx93"
+TMPDIR = "${{TOPDIR}}/tmp"
+DEPLOY_DIR = "${{TMPDIR}}/deploy"
+DL_DIR = "{bsp}/downloads"
+SSTATE_DIR = "{base}/sstate-cache"
+'''
+(target / 'conf').mkdir(parents=True)
+(target / 'conf/bblayers.conf').write_text(bblayers)
+(target / 'conf/local.conf').write_text(local)
+(target / 'conf/templateconf.cfg').write_text('meta/conf/templates/default\n')
+print(f'Created {target}')
+print(f'source {bsp}/sources/openembedded-core/oe-init-build-env {target}')
+print('bitbake cl-imx9-certification')
